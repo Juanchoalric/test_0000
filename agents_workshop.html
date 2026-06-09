@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="es"><head><script data-od-sandbox-shim="">(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+  document.addEventListener('click', (e) => {
+    if (!e.target || !(e.target instanceof Element)) return;
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (href === null) return;
+    var isAnchor = href.startsWith('#') || href === '';
+    if (isAnchor) {
+      e.preventDefault();
+      if (href === '' || href === '#') {
+        window.scrollTo({ top: 0 });
+        history.replaceState(null, '', ' ');
+      } else {
+        var targetId = href.slice(1);
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (target) {
+          target.scrollIntoView();
+          location.hash === href && history.replaceState(null, '', ' ');
+          location.hash = href;
+        }
+      }
+    } else if (link.getAttribute('target') === '_blank') {
+      e.preventDefault();
+      let safe = false;
+      try {
+        var url = new URL(href, location.href);
+        safe =
+          url.protocol === 'http:' ||
+          url.protocol === 'https:' ||
+          url.protocol === 'mailto:';
+      } catch (_) {}
+      safe && window.open(href, '_blank', 'noopener,noreferrer');
+    }
+  });
+})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Workflow · Clase didáctica</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f4;
+      --surface-warm: #ececec;
+      --fg: #111111;
+      --fg-2: #000000;
+      --muted: #6b6b6b;
+      --meta: #9a9a9a;
+      --border: #e5e5e5;
+      --border-soft: #f0f0f0;
+      --accent: #F54E00;
+      --accent-on: #ffffff;
+      --accent-hover: #d94400;
+      --accent-active: #b53a00;
+      --success: #16a34a;
+      --warn: #F7A501;
+      --danger: #dc2626;
+      --font-display: "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, system-ui, "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Helvetica, Ubuntu, Roboto, Noto, Arial, sans-serif;
+      --font-body: "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, system-ui, "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Helvetica, Ubuntu, Roboto, Noto, Arial, sans-serif;
+      --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --text-xs: 12px;
+      --text-sm: 13px;
+      --text-base: 15px;
+      --text-lg: 18px;
+      --text-xl: 22px;
+      --text-2xl: 28px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --leading-body: 1.5;
+      --leading-tight: 1.08;
+      --tracking-display: -0.03em;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --section-y-desktop: 48px;
+      --section-y-tablet: 32px;
+      --section-y-phone: 24px;
+      --radius-sm: 0px;
+      --radius-md: 0px;
+      --radius-lg: 0px;
+      --radius-pill: 0px;
+      --elev-flat: none;
+      --elev-ring: 0 0 0 1px var(--border);
+      --elev-raised: none;
+      --focus-ring: 0 0 0 3px rgba(245, 78, 0, 0.35);
+      --motion-fast: 150ms;
+      --motion-base: 200ms;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --container-max: 1280px;
+      --container-gutter-desktop: 24px;
+      --container-gutter-tablet: 16px;
+      --container-gutter-phone: 12px;
+      --accent-soft: transparent;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+    body::-webkit-scrollbar { display: none; }
+    p { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+
+    .slide {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      scroll-snap-align: start;
+      padding: clamp(48px, 7vw, 96px) clamp(48px, 8vw, 112px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide.light { background: var(--bg); color: var(--fg); }
+    .slide.dark  { background: var(--fg-2); color: var(--bg); }
+    .slide.dark .muted { color: rgba(255,255,255,0.72); }
+    .slide.dark .border { border-color: rgba(255,255,255,0.2); }
+    .slide.dark .lead { color: rgba(255,255,255,0.78); }
+    .slide.dark .pt p, .slide.dark .step p { color: rgba(255,255,255,0.72); }
+    .slide.dark .stat-caption, .slide.dark .quote-author, .slide.dark .ba-col p, .slide.dark .ba-col .ba-label { color: rgba(255,255,255,0.72); }
+    .slide.hero { padding-block: clamp(64px, 9vw, 128px); }
+    .slide.center { align-items: center; text-align: center; justify-content: center; }
+    .slide.center .body { margin-inline: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 28px;
+    }
+    .h-hero {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 8vw, 112px);
+      line-height: 1.02;
+      letter-spacing: var(--tracking-display);
+      margin: 0 0 20px;
+      max-width: 16ch;
+      font-weight: 800;
+      color: inherit;
+    }
+    .h-xl {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5vw, 64px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+      max-width: 20ch;
+      font-weight: 800;
+      color: inherit;
+    }
+    .h-md {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: 0 0 16px;
+      font-weight: 700;
+      color: inherit;
+    }
+    .lead {
+      font-size: clamp(20px, 1.6vw, 24px);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 56ch;
+      margin: 0;
+    }
+    .meta { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(120px, 19vw, 240px);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      font-weight: 800;
+      margin: 0 0 16px;
+    }
+    .stat-num .unit { font-size: 0.4em; opacity: 0.85; margin-left: 4px; }
+    .stat-caption {
+      font-size: clamp(20px, 1.7vw, 26px);
+      color: var(--muted);
+      max-width: 34ch;
+      margin: 0;
+    }
+
+    .quote-mark {
+      font-family: var(--font-display);
+      font-size: clamp(140px, 16vw, 200px);
+      line-height: 0.6;
+      color: var(--fg);
+      opacity: 0.08;
+      margin: 0 0 -32px;
+    }
+    .quote-text {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 44px);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      max-width: 30ch;
+      margin: 0 0 28px;
+      font-weight: 700;
+    }
+    .quote-author { font-size: 14px; color: var(--muted); }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin-top: 40px;
+    }
+    .pt {
+      border-top: 2px solid var(--border);
+      padding-top: 16px;
+    }
+    .pt h3 { font-size: 21px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.005em; color: inherit; }
+    .pt p  { color: var(--muted); margin: 0; font-size: 16px; line-height: 1.5; }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+    }
+    .step .nb { font-family: var(--font-mono); font-size: 13px; color: var(--meta); letter-spacing: 0.06em; }
+    .step h3 { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 6px 0 6px; line-height: 1.2; color: inherit; }
+    .step p  { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.5; }
+
+    .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 32px; }
+    .ba-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 28px; background: transparent; }
+    .ba-col .ba-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+    .ba-col h3 { font-family: var(--font-display); font-size: 32px; line-height: 1.15; margin: 0 0 16px; max-width: 18ch; font-weight: 700; color: inherit; }
+    .ba-col p  { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px 24px;
+      margin-top: 36px;
+    }
+    .role { border-top: 2px solid var(--fg); padding-top: 14px; }
+    .slide.dark .role { border-top-color: var(--bg); }
+    .role .nb {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--meta);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .role h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: inherit;
+      letter-spacing: -0.005em;
+    }
+    .role p { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.45; }
+    .slide.dark .role p { color: rgba(255,255,255,0.72); }
+
+    .dag-text {
+      font-family: var(--font-mono);
+      font-size: clamp(16px, 1.4vw, 22px);
+      line-height: 1.75;
+      color: var(--fg);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 36px 44px;
+      margin: 40px 0 0;
+      white-space: pre;
+      overflow-x: auto;
+      letter-spacing: 0.01em;
+    }
+    .slide.dark .dag-text {
+      color: var(--bg);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .example-flow {
+      display: grid;
+      gap: 10px;
+      margin-top: 32px;
+      max-width: 940px;
+    }
+    .ex-step {
+      display: grid;
+      grid-template-columns: 48px 160px 1fr;
+      align-items: baseline;
+      gap: 24px;
+      border-top: 1px solid var(--border);
+      padding: 16px 0 0;
+    }
+    .slide.dark .ex-step { border-top-color: rgba(255,255,255,0.2); }
+    .ex-nb {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--meta);
+      letter-spacing: 0.06em;
+    }
+    .ex-role {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: inherit;
+      letter-spacing: -0.005em;
+    }
+    .ex-out { font-size: 16px; color: var(--muted); line-height: 1.5; }
+    .slide.dark .ex-out { color: rgba(255,255,255,0.78); }
+
+    .ph-img {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      aspect-ratio: 16 / 10;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .ph-img.wide { aspect-ratio: 16 / 9; }
+    .ph-img.tall { aspect-ratio: 3 / 4; }
+
+    .deck-counter {
+      position: fixed;
+      bottom: 24px; right: 32px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      border: none;
+      letter-spacing: 0.06em;
+      z-index: 10;
+    }
+    .deck-hint {
+      position: fixed;
+      bottom: 24px; left: 32px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      z-index: 10;
+    }
+    .deck-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--accent);
+      width: 0;
+      z-index: 10;
+      transition: width 0.18s ease;
+    }
+
+.brand-logo {
+  position: fixed;
+  top: 28px;
+  right: 40px;
+  width: 200px;
+  height: auto;
+  z-index: 20;
+  pointer-events: none;
+  display: block;
+}
+.brand-logo.invert {
+  filter: invert(1) hue-rotate(180deg);
+}
+@media (max-width: 900px) {
+  .brand-logo {
+    top: 20px;
+    right: 20px;
+    height: 44px;
+  }
+}
+    .brand-logo.invert { filter: invert(1) hue-rotate(180deg); }
+
+    .tagline {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 36px;
+      letter-spacing: 0.02em;
+    }
+    .note {
+      margin-top: 32px;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      max-width: 58ch;
+      color: var(--fg);
+      font-size: 17px;
+    }
+    .slide.dark .note, .slide.dark .ba-col { background: transparent; border-top-color: rgba(255,255,255,0.2); border-bottom-color: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.2); color: var(--bg); }
+    .map {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: start;
+      margin-top: 32px;
+    }
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+    .box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: transparent;
+      padding: 18px 20px;
+    }
+    .slide.dark .box { background: transparent; border-color: rgba(255,255,255,0.2); }
+    .box strong { color: inherit; font-weight: 800; }
+    .box p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+    .slide.dark .box p { color: rgba(255,255,255,0.72); }
+    .small-list { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 58ch; }
+    .small-list li { border-left: 2px solid var(--accent); padding-left: 14px; color: var(--muted); }
+    .slide.dark .small-list li { color: rgba(255,255,255,0.76); }
+    .accent { color: var(--accent); }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 28px;
+      max-width: 1000px;
+      text-align: left;
+      width: 100%;
+    }
+    .install-card {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 22px 26px;
+    }
+    .install-nb {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .install-name {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--bg);
+      letter-spacing: -0.01em;
+    }
+    .install-desc {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.78);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .install-cmd {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--bg);
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 12px;
+      margin: 0 0 10px;
+      word-break: break-all;
+      letter-spacing: 0;
+    }
+    .install-note {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .credit {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 28px;
+      letter-spacing: 0.04em;
+    }
+    .credit a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .pt-grid, .pipeline, .ba-grid, .map, .install-grid { grid-template-columns: 1fr; gap: 18px; }
+      .slide { padding: 42px 28px; }
+      .brand-logo { top: 20px; right: 20px; height: 44px; }
+    }
+  </style>
+<style data-od-tweaks-bridge-style="">
+[data-od-tweaks-hidden] .tw-panel {
+  transform: translateX(calc(100% + 32px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.tw-restore { display: none !important; }
+</style><script data-od-tweaks-bridge="">(function(){
+  // Synchronously hide BEFORE the artifact body parses so the panel never
+  // flashes on initial paint. The host removes the attribute via postMessage
+  // once it knows the desired state.
+  document.documentElement.setAttribute('data-od-tweaks-hidden', '');
+
+  var suppressEcho = false;
+  var observer = null;
+
+  function panelEl(){ return document.querySelector('.tw-panel'); }
+
+  function applyClassesToPanel(visible){
+    var panel = panelEl();
+    if (panel) panel.classList.toggle('tw-hidden', !visible);
+  }
+
+  function setPanelVisible(visible){
+    suppressEcho = true;
+    document.documentElement.toggleAttribute('data-od-tweaks-hidden', !visible);
+    applyClassesToPanel(visible);
+    // Clear flag after the MutationObserver has had a chance to fire for this
+    // change so we don't echo our own host-driven toggles back to the host.
+    Promise.resolve().then(function(){ suppressEcho = false; });
+  }
+
+  function postState(){
+    var panel = panelEl();
+    if (!panel) return;
+    try {
+      parent.postMessage({
+        type: 'od:tweaks-panel-state',
+        visible: !panel.classList.contains('tw-hidden'),
+      }, '*');
+    } catch (e) {}
+  }
+
+  function postAvailability(){
+    try {
+      parent.postMessage({
+        type: 'od:tweaks-available',
+        available: !!panelEl(),
+      }, '*');
+    } catch (e) {}
+  }
+
+  function attachObserver(){
+    var panel = panelEl();
+    if (!panel || observer) return;
+    observer = new MutationObserver(function(){
+      if (suppressEcho) return;
+      postState();
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function onReady(){
+    // Capture the panel authored visibility BEFORE we apply the host hidden
+    // attribute. The bridge sets data-od-tweaks-hidden synchronously in head
+    // (before the body parses), so on entry to onReady the attribute is
+    // always present even though the artifact may have authored the panel
+    // as default-visible. Reading the panel class first is the only place
+    // we can still observe the author intent. Then drive the attribute,
+    // classes, and posted state from that captured value so a default
+    // visible tw-panel reports visible:true and the toolbar toggle starts
+    // ON. Issue surfaced in PR #1643 review.
+    var panel = panelEl();
+    var initialVisible = !!panel && !panel.classList.contains('tw-hidden');
+    document.documentElement.toggleAttribute('data-od-tweaks-hidden', !initialVisible);
+    applyClassesToPanel(initialVisible);
+    attachObserver();
+    postAvailability();
+    // Post the captured initial visibility so the toolbar toggle reflects
+    // the default state on mount. Without this the toggle reads OFF while
+    // a default-visible tw-panel artifact clearly shows its panel and the
+    // user would have to click toggle-on then toggle-off to actually hide.
+    postState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
+  }
+
+  window.addEventListener('message', function(ev){
+    if (!ev.data || ev.data.type !== 'od:tweaks-panel-visible') return;
+    setPanelVisible(!!ev.data.visible);
+  });
+})();</script></head>
+<body>
+  <img class="brand-logo" src="mpyuo4j1-Logo-Bonda-edits-positivo.png" alt="Bonda">
+
+  <section class="slide hero light center" data-screen-label="01 Portada">
+    <div class="eyebrow" data-od-id="path-1-0">Sistemas con IA · Agentic Workflow</div>
+    <h1 class="h-hero" data-od-id="path-1-1">Agentic Workflow</h1>
+    <p class="lead">De pedirle cosas a un chat a dirigir un sistema cognitivo con contexto, herramientas, memoria y verificación.</p>
+    
+  </section>
+
+  <section class="slide light" data-screen-label="02 Chat vs Agente">
+    <p class="eyebrow">Primera distinción</p>
+    <h2 class="h-md" data-od-id="path-2-1">Chat responde texto. Agente trabaja sobre un entorno.</h2>
+    <div class="ba-grid" data-od-id="path-2-2">
+      <div class="ba-col">
+        <p class="ba-label">Chat</p>
+        <h3 data-od-id="path-2-2-0-1">Le pedís consejo y te devuelve una explicación.</h3>
+        <p>Puede razonar bien, pero queda encerrado en la conversación: no lee tu proyecto, no ejecuta pruebas y no deja cambios verificables.</p>
+      </div>
+      <div class="ba-col">
+        <p class="ba-label accent">Agente</p>
+        <h3 data-od-id="path-2-2-1-1">Recibe una meta, usa herramientas y produce estado.</h3>
+        <p>Lee archivos, edita artefactos, corre verificaciones y puede guardar decisiones para no repetir contexto en la próxima sesión.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide hero dark center" data-screen-label="03 Contexto no alcanza">
+    <div class="stat-num" data-od-id="path-3-0">Contexto<span class="unit">≠</span></div>
+    <p class="stat-caption">Más contexto no convierte un chat en agente. Solo agranda la pizarra; todavía faltan acción, memoria y verificación.</p>
+  </section>
+
+  <section class="slide light" data-screen-label="04 Por qué no alcanza">
+    <p class="eyebrow">La trampa del “metele más contexto”</p>
+    <h2 class="h-xl" data-od-id="path-4-1">El contexto importa, pero no es arquitectura.</h2>
+    <div class="pt-grid" data-od-id="path-4-2">
+      <div class="pt">
+        <h3 data-od-id="path-4-2-0-0">Es finito</h3>
+        <p>Reglas, historial, archivos e instrucciones compiten por la misma ventana. Cada token que entra desplaza algo.</p>
+      </div>
+      <div class="pt">
+        <h3 data-od-id="path-4-2-1-0">Degrada</h3>
+        <p>Con attention decay, el modelo puede sonar seguro mientras pierde decisiones viejas o matices importantes.</p>
+      </div>
+      <div class="pt">
+        <h3 data-od-id="path-4-2-2-0">No persiste</h3>
+        <p>Un resumen ayuda, pero no reemplaza memoria señal: decisiones, motivos y aprendizajes guardados explícitamente.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dark" data-screen-label="05 Qué agrega un agente">
+    <p class="eyebrow">Entonces, ¿qué cambia?</p>
+    <h2 class="h-md" data-od-id="path-5-1">Un agente combina contexto con capacidades externas.</h2>
+    <div class="pipeline" data-od-id="path-5-2">
+      <div class="step">
+        <span class="nb">01</span>
+        <h3 data-od-id="path-5-2-0-1">Lee</h3>
+        <p>Inspecciona archivos, reglas y estado actual antes de afirmar.</p>
+      </div>
+      <div class="step">
+        <span class="nb">02</span>
+        <h3 data-od-id="path-5-2-1-1">Actúa</h3>
+        <p>Crea o modifica artefactos reales, no solo recomienda qué haría.</p>
+      </div>
+      <div class="step">
+        <span class="nb">03</span>
+        <h3 data-od-id="path-5-2-2-1">Verifica</h3>
+        <p>Corre chequeos o pruebas para comparar el resultado contra la intención.</p>
+      </div>
+      <div class="step">
+        <span class="nb">04</span>
+        <h3 data-od-id="path-5-2-3-1">Recuerda</h3>
+        <p>Guarda señales útiles para que la próxima sesión no arranque de cero.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide light" data-screen-label="06 God Agent">
+    <p class="eyebrow">El antipatrón</p>
+    <h2 class="h-md" data-od-id="path-6-1">El God Agent hace todo y por eso se contamina.</h2>
+    <div class="ba-grid" data-od-id="path-6-2">
+      <div class="ba-col">
+        <p class="ba-label">Antes · un agente único</p>
+        <h3 data-od-id="path-6-2-0-1">Analiza, diseña, implementa y verifica en la misma pizarra.</h3>
+        <p>Al llegar a código, ya arrastra ruido de exploración, dudas, alternativas descartadas y reglas viejas.</p>
+      </div>
+      <div class="ba-col">
+        <p class="ba-label accent">Después · trabajo dividido</p>
+        <h3 data-od-id="path-6-2-1-1">Cada fase nace con contexto fresco y una responsabilidad clara.</h3>
+        <p>Menos ruido, menos drift y una salida más fácil de revisar. Esto es arquitectura, no magia.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide hero light center" data-screen-label="07 Principio">
+    <div class="quote-mark" data-od-id="path-7-0">“</div>
+    <p class="quote-text">El modelo es el motor. Pero un motor sin chasis, dirección y frenos no es un auto: es un peligro.</p>
+    <p class="quote-author">Principio central: construir arquitectura alrededor del modelo.</p>
+  </section>
+
+  <section class="slide dark" data-screen-label="08 SDD Orchestrator">
+    <p class="eyebrow">Paso 3 · SDD</p>
+    <h2 class="h-md" data-od-id="path-8-1">Spec-Driven Development convierte “pedir y rezar” en una línea de montaje.</h2>
+    <div class="pipeline" data-od-id="path-8-2">
+      <div class="step">
+        <span class="nb">01</span>
+        <h3 data-od-id="path-8-2-0-1">Proposal</h3>
+        <p>Define qué se quiere lograr y por qué vale la pena.</p>
+      </div>
+      <div class="step">
+        <span class="nb">02</span>
+        <h3 data-od-id="path-8-2-1-1">Specs + Design</h3>
+        <p>Requisitos y arquitectura antes de tocar implementación.</p>
+      </div>
+      <div class="step">
+        <span class="nb">03</span>
+        <h3 data-od-id="path-8-2-2-1">Tasks + Apply</h3>
+        <p>Trabajo partido en unidades pequeñas, ejecutables y revisables.</p>
+      </div>
+      <div class="step">
+        <span class="nb">04</span>
+        <h3 data-od-id="path-8-2-3-1">Verify</h3>
+        <p>Se valida contra specs, no contra “me parece que quedó bien”.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide light" data-screen-label="09 SDD · Roles">
+    <p class="eyebrow">SDD · Responsabilidades</p>
+    <h2 class="h-md" data-od-id="path-9-1">Siete roles, una responsabilidad cada uno.</h2>
+    <div class="roles-grid" data-od-id="path-9-2">
+      <div class="role">
+        <span class="nb">01</span>
+        <h3 data-od-id="path-9-2-0-1">Explorer</h3>
+        <p>Lee el código existente y entiende la base antes de proponer nada.</p>
+      </div>
+      <div class="role">
+        <span class="nb">02</span>
+        <h3 data-od-id="path-9-2-1-1">Proposer</h3>
+        <p>Define QUÉ se va a hacer y por qué vale la pena.</p>
+      </div>
+      <div class="role">
+        <span class="nb">03</span>
+        <h3 data-od-id="path-9-2-2-1">Spec Writer</h3>
+        <p>Convierte el alcance en requisitos formales con escenarios.</p>
+      </div>
+      <div class="role">
+        <span class="nb">04</span>
+        <h3 data-od-id="path-9-2-3-1">Designer</h3>
+        <p>Decide arquitectura, patrones y tradeoffs técnicos.</p>
+      </div>
+      <div class="role">
+        <span class="nb">05</span>
+        <h3 data-od-id="path-9-2-4-1">Task Planner</h3>
+        <p>Parte el trabajo en tareas pequeñas, ejecutables y revisables.</p>
+      </div>
+      <div class="role">
+        <span class="nb">06</span>
+        <h3 data-od-id="path-9-2-5-1">Implementer</h3>
+        <p>Escribe código siguiendo specs y design. Nada más.</p>
+      </div>
+      <div class="role">
+        <span class="nb">07</span>
+        <h3 data-od-id="path-9-2-6-1">Verifier</h3>
+        <p>Valida calidad contra las specs originales, no contra intuición.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dark" data-screen-label="10 SDD · DAG">
+    <p class="eyebrow">SDD · Flujo de dependencias</p>
+    <h2 class="h-md" data-od-id="path-10-1">Specs y Design van en paralelo. Tasks necesita a ambos.</h2>
+<pre class="dag-text">PROPOSAL ──→  ┌── SPECS  ──┐
+              │             ├──→ TASKS ──→ APPLY ──→ VERIFY ──→ ARCHIVE
+              └── DESIGN ──┘</pre>
+    <div class="note" data-od-id="path-10-3">Verify valida contra <span class="accent">specs</span>, no contra “me parece que está bien”. Archive persiste lo aprendido en Engram para la próxima sesión.</div>
+  </section>
+
+  <section class="slide light" data-screen-label="11 SDD · En la práctica">
+    <p class="eyebrow">SDD · Ejemplo real</p>
+    <h2 class="h-md" data-od-id="path-11-1">“Crear endpoint de usuarios con autenticación”.</h2>
+    <div class="example-flow" data-od-id="path-11-2">
+      <div class="ex-step">
+        <span class="ex-nb">01</span>
+        <span class="ex-role">Explorer</span>
+        <span class="ex-out">Detecta el stack: Node.js + Express + PostgreSQL + Jest.</span>
+      </div>
+      <div class="ex-step">
+        <span class="ex-nb">02</span>
+        <span class="ex-role">Proposer</span>
+        <span class="ex-out">Define el alcance: CRUD usuarios con JWT, roles admin/user.</span>
+      </div>
+      <div class="ex-step">
+        <span class="ex-nb">03</span>
+        <span class="ex-role">Spec Writer</span>
+        <span class="ex-out">Escribe escenarios: registro, login, refresh, permisos.</span>
+      </div>
+      <div class="ex-step">
+        <span class="ex-nb">04</span>
+        <span class="ex-role">Designer</span>
+        <span class="ex-out">Decide arquitectura: Clean Architecture, repository pattern, DI.</span>
+      </div>
+      <div class="ex-step">
+        <span class="ex-nb">05</span>
+        <span class="ex-role">Task Planner</span>
+        <span class="ex-out">Parte el trabajo en 4 tareas: entity, repo, use-cases, controller.</span>
+      </div>
+      <div class="ex-step">
+        <span class="ex-nb">06</span>
+        <span class="ex-role">Implementer</span>
+        <span class="ex-out">Genera código siguiendo specs y design. Una tarea a la vez.</span>
+      </div>
+      <div class="ex-step">
+        <span class="ex-nb">07</span>
+        <span class="ex-role">Verifier</span>
+        <span class="ex-out">Valida contra specs: todos los escenarios pasan <span class="accent">✓</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide light" data-screen-label="12 Sistema Cognitivo">
+    <p class="eyebrow">Paso 4 · Stack mental</p>
+    <h2 class="h-xl" data-od-id="path-12-1">Tres piezas resuelven tres límites del LLM.</h2>
+    <div class="pt-grid" data-od-id="path-12-2">
+      <div class="pt">
+        <h3 data-od-id="path-12-2-0-0">Engram</h3>
+        <p>Ataca la amnesia: guarda decisiones, patrones y errores resueltos entre sesiones.</p>
+      </div>
+      <div class="pt">
+        <h3 data-od-id="path-12-2-1-0">SDD</h3>
+        <p>Ataca la degradación: usa fases y contexto fresco para bajar el ruido.</p>
+      </div>
+      <div class="pt">
+        <h3 data-od-id="path-12-2-2-0">Skills</h3>
+        <p>Atacan la genericidad: cargan solo las reglas relevantes para la tarea actual.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide hero dark center" data-screen-label="13 Memoria">
+    <div class="stat-num" data-od-id="path-13-0">Señal<span class="unit">&gt;</span></div>
+    <p class="stat-caption">No guardes todo. Guardá decisiones, razones, lugares afectados y aprendizajes. Memoria total es ruido; memoria señal es continuidad.</p>
+  </section>
+
+  <section class="slide hero light center" data-screen-label="14 AGENTS.md crece">
+    <p class="eyebrow">Paso 4 · Evolución del contexto</p>
+    <div class="stat-num" data-od-id="path-14-1">5K<span class="unit">→</span>50</div>
+    <p class="stat-caption">5000 líneas de prompt monolítico comían la ventana antes de empezar. Un router de 50 líneas apunta a skills de 200 — solo se carga lo que la tarea necesita.</p>
+  </section>
+
+  <section class="slide light" data-screen-label="15 Monolítico vs Router">
+    <p class="eyebrow">La evolución que escala</p>
+    <h2 class="h-md" data-od-id="path-15-1">AGENTS.md único vs router + skills.</h2>
+    <div class="ba-grid" data-od-id="path-15-2">
+      <div class="ba-col">
+        <p class="ba-label">Antes · AGENTS.md monolítico</p>
+        <h3 data-od-id="path-15-2-0-1">Todas las reglas cargadas al inicio, aunque no apliquen.</h3>
+        <p>5000 líneas que el agente lee igual cuando la tarea es agregar un log. Attention decay + código genérico que ignora las convenciones reales del proyecto.</p>
+      </div>
+      <div class="ba-col">
+        <p class="ba-label accent">Después · Router + SKILL.md</p>
+        <h3 data-od-id="path-15-2-1-1">50 líneas de índice apuntan a skills especializadas.</h3>
+        <p>Convenciones de testing, deploy o arquitectura viven en archivos separados. El agente carga solo el skill que matchea con la tarea actual, no toda la biblioteca.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dark" data-screen-label="16 Contextual Loading">
+    <p class="eyebrow">Cómo se decide qué skill cargar</p>
+    <h2 class="h-md" data-od-id="path-16-1">El orchestrator resuelve qué reglas inyectar antes de delegar.</h2>
+    <div class="pipeline" data-od-id="path-16-2">
+      <div class="step">
+        <span class="nb">01</span>
+        <h3 data-od-id="path-16-2-0-1">Lee registry</h3>
+        <p>Una vez al inicio de sesión cachea compact rules por skill disponible.</p>
+      </div>
+      <div class="step">
+        <span class="nb">02</span>
+        <h3 data-od-id="path-16-2-1-1">Matchea</h3>
+        <p>Compara file context (*.test.ts) y task context ("write tests") contra triggers.</p>
+      </div>
+      <div class="step">
+        <span class="nb">03</span>
+        <h3 data-od-id="path-16-2-2-1">Inyecta</h3>
+        <p>Rules pre-digeridas en el prompt del sub-agente. El sub-agente no lee SKILL.md.</p>
+      </div>
+      <div class="step">
+        <span class="nb">04</span>
+        <h3 data-od-id="path-16-2-3-1">Compaction-safe</h3>
+        <p>Si el caché se pierde, la próxima delegación re-lee el registry y sigue.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide light" data-screen-label="17 Skill Creator">
+    <p class="eyebrow">Quién carga el contexto</p>
+    <h2 class="h-md" data-od-id="path-17-1">El equipo enseña al agente con sus propias convenciones.</h2>
+    <div class="pt-grid" data-od-id="path-17-2">
+      <div class="pt">
+        <h3 data-od-id="path-17-2-0-0">Convenciones</h3>
+        <p>Naming, estructura de carpetas, imports — el estilo real del proyecto, no el genérico del modelo.</p>
+      </div>
+      <div class="pt">
+        <h3 data-od-id="path-17-2-1-0">Patrones</h3>
+        <p>Repository, factory, strategy aplicados a tu código. Lo que el equipo ya decidió, no lo que el modelo inventaría solo.</p>
+      </div>
+      <div class="pt">
+        <h3 data-od-id="path-17-2-2-0">Anti-patrones</h3>
+        <p>"Nunca hagas X porque Y". Lo que el equipo aprendió a la mala, capturado como regla explícita y reutilizable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide light" data-screen-label="18 Aplicarlo Mañana">
+    <p class="eyebrow">Cómo usarlo sin ir profundo en herramientas</p>
+    <h2 class="h-md" data-od-id="path-18-1">Cuatro reglas prácticas para mañana.</h2>
+    <div class="map" data-od-id="path-18-2">
+      <div class="stack">
+        <div class="box"><strong>Definí el qué antes del cómo.</strong><p>Si el pedido no tiene criterios de éxito, el agente va a inventarlos.</p></div>
+        <div class="box"><strong>Separá explorar, diseñar, implementar y verificar.</strong><p>Mezclar fases es cómodo al principio y caro cuando el proyecto crece.</p></div>
+        <div class="box"><strong>Verificá contra una especificación.</strong><p>No aceptes “se ve bien” como criterio técnico.</p></div>
+      </div>
+      <div class="box">
+        <strong>Guardá aprendizaje.</strong>
+        <p>Cada decisión importante debería sobrevivir a la compactación, al cambio de modelo y a la próxima sesión.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide hero dark center" data-screen-label="19 Gracias">
+    <div class="eyebrow" data-od-id="path-19-0">Open Source · Gentle AI</div>
+    <h2 class="h-hero" data-od-id="path-19-1">Gracias.</h2>
+    <p class="lead">Engram y SDD son proyectos open source de Gentle AI — memoria persistente y Spec-Driven Development para que tu agente no arranque de cero en cada sesión.</p>
+    <div class="install-grid" data-od-id="path-19-3">
+      <div class="install-card">
+        <span class="install-nb">01</span>
+        <h3 class="install-name" data-od-id="path-19-3-0-1">Engram</h3>
+        <p class="install-desc">Memoria persistente entre sesiones. Guarda decisiones, patrones y errores resueltos.</p>
+        <code class="install-cmd">git clone https://github.com/Gentleman-Programming/engram</code>
+        <p class="install-note">Cargá el MCP server <code>engram</code> en <code>opencode.json</code>.</p>
+      </div>
+      <div class="install-card">
+        <span class="install-nb">02</span>
+        <h3 class="install-name" data-od-id="path-19-3-1-1">SDD · Gentle AI</h3>
+        <p class="install-desc">Spec-Driven Development: skills para que el agente explore, proponga, especifique, implemente y verifique antes de tocar código.</p>
+        <code class="install-cmd">git clone https://github.com/Gentleman-Programming/gentle-ai</code>
+      </div>
+    </div>
+    <p class="credit">Creado por <strong>Alan Buscaglia</strong> · github.com/Gentleman-Programming/engram · github.com/Gentleman-Programming/gentle-ai · Open source · Hecho con cariño por la comunidad Gentle AI.</p>
+  </section>
+
+  <div class="deck-progress" id="deck-progress" aria-hidden="" data-od-id="path-20"></div>
+  <div class="deck-counter" id="deck-counter" data-od-id="path-21">1 / 19</div>
+
+  <script>
+    /*
+      Five hard rules for deck nav inside an iframe (the OD preview is one).
+      The naive `document.body.scrollLeft` pattern silently fails: clicks
+      register, but keyboard does nothing, and the counter freezes at "1 / N"
+      while the user is on slide 6.
+
+      1. Detect the real scroller — body OR documentElement, depending.
+      2. Listen for scroll on BOTH window and document, capture phase.
+      3. Listen for keydown on BOTH window and document, capture phase.
+      4. Auto-focus body so arrow keys work without an upfront click.
+      5. Never use Element.scrollIntoView — it can yank the host page.
+    */
+    (function () {
+      var slides   = document.querySelectorAll('.slide');
+      var counter  = document.getElementById('deck-counter');
+      var progress = document.getElementById('deck-progress');
+      var KEY      = 'od-deck-pos';
+      var active   = 0;
+
+      function scrollContainers() {
+        return [document.scrollingElement, document.documentElement, document.body]
+          .filter(Boolean)
+          .filter(function (el, idx, arr) { return arr.indexOf(el) === idx; });
+      }
+      function overflowX(el) {
+        if (!el) return 0;
+        return Math.max(0, (el.scrollWidth || 0) - (el.clientWidth || 0));
+      }
+      function scrollLeftOf(el) {
+        if (!el) return 0;
+        try { return Number(el.scrollLeft) || 0; } catch (_) { return 0; }
+      }
+      function activeScrollLeft() {
+        var candidates = scrollContainers();
+        var best = 0;
+        for (var i = 0; i < candidates.length; i++) {
+          var left = scrollLeftOf(candidates[i]);
+          if (Math.abs(left) > Math.abs(best)) best = left;
+        }
+        return best;
+      }
+      function scroller() {
+        var candidates = scrollContainers();
+        var best = candidates[0] || document.documentElement;
+        var bestScore = -1;
+        for (var i = 0; i < candidates.length; i++) {
+          var el = candidates[i];
+          var score = overflowX(el) + Math.abs(scrollLeftOf(el)) * 2;
+          if (score > bestScore) {
+            best = el;
+            bestScore = score;
+          }
+        }
+        return best;
+      }
+      function scrollToLeft(left, behavior) {
+        var candidates = scrollContainers();
+        for (var i = 0; i < candidates.length; i++) {
+          try { candidates[i].scrollLeft = left; } catch (_) {}
+          try { candidates[i].scrollTo({ left: left, behavior: behavior || 'smooth' }); } catch (_) {}
+        }
+      }
+      function setActive(i) {
+        active = i;
+        if (counter)  counter.textContent  = (i + 1) + ' / ' + slides.length;
+        if (progress) progress.style.width = (((i + 1) / slides.length) * 100) + '%';
+        var logo = document.querySelector('.brand-logo');
+        if (logo) logo.classList.toggle('invert', slides[i].classList.contains('dark'));
+        try { localStorage.setItem(KEY, String(i)); } catch (_) {}
+      }
+      function go(i) {
+        var next = Math.max(0, Math.min(slides.length - 1, i));
+        setActive(next);
+        scrollToLeft(next * window.innerWidth, 'smooth');
+      }
+      function syncFromScroll() {
+        var i = Math.round(activeScrollLeft() / window.innerWidth);
+        if (i !== active && i >= 0 && i < slides.length) setActive(i);
+      }
+      function onKey(e) {
+        if (e.defaultPrevented) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if      (e.key === 'ArrowRight' || e.key === ' '       || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+        else if (e.key === 'ArrowLeft'  || e.key === 'PageUp')                            { e.preventDefault(); go(active - 1); }
+        else if (e.key === 'Home')                                                        { e.preventDefault(); go(0); }
+        else if (e.key === 'End')                                                         { e.preventDefault(); go(slides.length - 1); }
+      }
+
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('scroll', syncFromScroll, { passive: true, capture: true });
+      window.addEventListener('scroll', syncFromScroll,   { passive: true });
+
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+      focusDeck();
+
+      try {
+        var saved = parseInt(localStorage.getItem(KEY) || '0', 10);
+        if (!isNaN(saved) && saved >= 0 && saved < slides.length) {
+          setActive(saved);
+          scrollToLeft(saved * window.innerWidth, 'instant');
+        } else {
+          setActive(0);
+        }
+      } catch (_) { setActive(0); }
+    })();
+  </script>
+
+
+<script data-od-snapshot-bridge="">(function(){
+  var SNAPSHOT_STYLE_PROPS = [
+    'display','position','box-sizing','width','height','min-width','max-width','min-height','max-height',
+    'margin','margin-top','margin-right','margin-bottom','margin-left',
+    'padding','padding-top','padding-right','padding-bottom','padding-left',
+    'border','border-top','border-right','border-bottom','border-left','border-radius',
+    'font','font-family','font-size','font-weight','font-style','line-height','letter-spacing',
+    'color','background-color','opacity','transform','transform-origin','overflow','overflow-x','overflow-y',
+    'white-space','text-align','vertical-align','object-fit','object-position',
+    'flex','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis',
+    'grid','grid-template-columns','grid-template-rows','grid-column','grid-row',
+    'gap','row-gap','column-gap','align-items','align-content','align-self',
+    'justify-items','justify-content','justify-self','inset','top','right','bottom','left',
+    'z-index','box-shadow','text-shadow'
+  ];
+  function copyComputedStyle(source, target){
+    if (!source || !target || source.nodeType !== 1 || target.nodeType !== 1) return;
+    var computed = window.getComputedStyle(source);
+    var style = target.getAttribute('style') || '';
+    for (var i = 0; i < SNAPSHOT_STYLE_PROPS.length; i++){
+      var prop = SNAPSHOT_STYLE_PROPS[i];
+      var value = computed.getPropertyValue(prop);
+      if (value) style += prop + ':' + value + ';';
+    }
+    target.setAttribute('style', style);
+  }
+  function syncElementState(source, target){
+    var tag = source.tagName ? source.tagName.toLowerCase() : '';
+    if (tag === 'img' && source.currentSrc) target.setAttribute('src', source.currentSrc);
+    if (tag === 'input' || tag === 'textarea') target.setAttribute('value', source.value || '');
+    if (tag === 'canvas') {
+      try {
+        var img = document.createElement('img');
+        img.setAttribute('src', source.toDataURL('image/png'));
+        img.setAttribute('style', target.getAttribute('style') || '');
+        target.parentNode && target.parentNode.replaceChild(img, target);
+      } catch (_) {}
+    }
+  }
+  function inlineSnapshotStyles(originalRoot, cloneRoot){
+    copyComputedStyle(originalRoot, cloneRoot);
+    syncElementState(originalRoot, cloneRoot);
+    var originals = originalRoot.querySelectorAll('*');
+    var clones = cloneRoot.querySelectorAll('*');
+    var count = Math.min(originals.length, clones.length, 3500);
+    for (var i = 0; i < count; i++){
+      copyComputedStyle(originals[i], clones[i]);
+      syncElementState(originals[i], clones[i]);
+    }
+    var scripts = cloneRoot.querySelectorAll('script');
+    for (var s = scripts.length - 1; s >= 0; s--) scripts[s].remove();
+    var links = cloneRoot.querySelectorAll('link[rel~="stylesheet"], link[rel~="preload"], link[rel~="preconnect"]');
+    for (var l = links.length - 1; l >= 0; l--) links[l].remove();
+    var styles = cloneRoot.querySelectorAll('style');
+    for (var st = 0; st < styles.length; st++) {
+      styles[st].textContent = (styles[st].textContent || '')
+        .replace(/@import[^;]+;/gi, '')
+        .replace(/@font-face\s*\{[^}]*\}/gi, '');
+    }
+  }
+  function waitForImages(){
+    var imgs = Array.prototype.slice.call(document.images || []);
+    return Promise.all(imgs.map(function(img){
+      if (img.complete) return Promise.resolve();
+      return new Promise(function(resolve){
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    }));
+  }
+  function scrollOffset(){
+    var doc = document.documentElement;
+    var body = document.body;
+    return {
+      x: Math.max(window.scrollX || 0, doc ? doc.scrollLeft || 0 : 0, body ? body.scrollLeft || 0 : 0),
+      y: Math.max(window.scrollY || 0, doc ? doc.scrollTop || 0 : 0, body ? body.scrollTop || 0 : 0)
+    };
+  }
+  function escapeAttribute(value){
+    return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  function renderSnapshot(id){
+    var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    var h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    var dpr = window.devicePixelRatio || 1;
+    var docW = Math.max(w, document.documentElement.scrollWidth || 0, document.body ? document.body.scrollWidth : 0);
+    var docH = Math.max(h, document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+    var clone = document.documentElement.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    inlineSnapshotStyles(document.documentElement, clone);
+    var scroll = scrollOffset();
+    var cloneBody = clone.querySelector('body');
+    var rootStyle = clone.getAttribute('style') || '';
+    var bodyStyle = cloneBody ? cloneBody.getAttribute('style') || '' : '';
+    var bodyContent = cloneBody ? cloneBody.innerHTML : clone.innerHTML;
+    var wrapperStyle = rootStyle + bodyStyle +
+      'margin:0;position:relative;left:' + (-scroll.x) + 'px;top:' + (-scroll.y) + 'px;' +
+      'width:' + docW + 'px;height:' + docH + 'px;overflow:visible;';
+    var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="' + escapeAttribute(wrapperStyle) + '">' + bodyContent + '</div>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<foreignObject x="0" y="0" width="' + docW + '" height="' + docH + '">' +
+      html +
+      '</foreignObject></svg>';
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no 2d context');
+        ctx.scale(dpr, dpr);
+        ctx.drawImage(img, 0, 0, w, h);
+        window.parent.postMessage({ type: 'od:snapshot:result', id: id, dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height }, '*');
+      } catch (err) {
+        window.parent.postMessage({ type: 'od:snapshot:result', id: id, error: String(err && err.message || err) }, '*');
+      }
+    };
+    function encodedSvgDataUrl(){
+      var encoded = encodeURIComponent(svg);
+      return 'data:image/svg+xml;charset=utf-8,' + encoded;
+    }
+    img.onerror = function(){
+      window.parent.postMessage({ type: 'od:snapshot:result', id: id, error: 'snapshot image failed' }, '*');
+    };
+    img.src = encodedSvgDataUrl();
+  }
+  window.addEventListener('message', function(ev){
+    var data = ev && ev.data;
+    if (!data || data.type !== 'od:snapshot' || !data.id) return;
+    waitForImages().then(function(){ renderSnapshot(String(data.id)); });
+  });
+})();</script><script data-od-srcdoc-transport-activation="">(function(){
+  window.addEventListener('message', function(ev){
+    var data = ev && ev.data;
+    if (!data || data.type !== 'od:srcdoc-transport-activate' || typeof data.html !== 'string') return;
+    document.open();
+    document.write(data.html);
+    document.close();
+  });
+})();</script></body></html>
